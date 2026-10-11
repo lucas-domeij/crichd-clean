@@ -15,7 +15,7 @@
     "action": { "type": "block" },
     "condition": {
       "requestDomains": ["zyyvyfkeydwgv.online", "acscdn.com", "aclib.net", "adcash.com"],
-      "initiatorDomains": ["crichd.pk", "playeraio.top", "bhalocast.pro"],
+      "initiatorDomains": ["crichd.pk", "playeraio.top", "bhalocast.pro", "playerbee.top"],
       "resourceTypes": ["script", "sub_frame", "image", "xmlhttprequest", "ping", "other", "main_frame"]
     }
   }

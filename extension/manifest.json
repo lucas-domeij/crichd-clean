@@ -10,7 +10,7 @@
   },
   "content_scripts": [
     {
-      "matches": ["*://*.crichd.pk/*", "*://*.playeraio.top/*", "*://*.bhalocast.pro/*"],
+      "matches": ["*://*.crichd.pk/*", "*://*.playeraio.top/*", "*://*.bhalocast.pro/*", "*://*.playerbee.top/*"],
       "js": ["guard.js"],
       "run_at": "document_start",
       "world": "MAIN",
@@ -18,7 +18,7 @@
       "match_about_blank": true
     },
     {
-      "matches": ["*://*.crichd.pk/*", "*://*.playeraio.top/*", "*://*.bhalocast.pro/*"],
+      "matches": ["*://*.crichd.pk/*", "*://*.playeraio.top/*", "*://*.bhalocast.pro/*", "*://*.playerbee.top/*"],
       "js": ["clean.js"],
       "run_at": "document_start",
       "all_frames": true,

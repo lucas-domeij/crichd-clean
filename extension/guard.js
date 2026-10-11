@@ -1,5 +1,6 @@
 (() => {
-  const isSite = (host) => host === 'crichd.pk' || host.endsWith('.crichd.pk');
+  const sites = ['crichd.pk', 'playerbee.top'];
+  const isSite = (host) => sites.some(site => host === site || host.endsWith(`.${site}`));
   const onSite = isSite(location.hostname) ||
     Array.from(location.ancestorOrigins || []).some(origin => isSite(new URL(origin).hostname));
   if (!onSite) return;
