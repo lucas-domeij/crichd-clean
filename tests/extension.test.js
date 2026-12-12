@@ -13,6 +13,7 @@ test('loaded extension removes ads, guards nested players, and preserves navigat
     args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`]
   });
   try {
+    const adRequests = [];
     await context.route('**/*', route => {
       const url = new URL(route.request().url());
       let body = '<p>Other site</p>';
@@ -24,7 +25,15 @@ test('loaded extension removes ads, guards nested players, and preserves navigat
         <div class="ad-overlay">Advertisement</div>
         <button id="play" onclick="this.textContent='Playing'">Play</button>
         <iframe src="https://playeraio.top/embed2.php?id=spch78"></iframe>`;
-      if (url.hostname === 'playeraio.top') body = '<iframe src="https://bhalocast.pro/atofplay.php?v=spch78"></iframe>';
+      if (url.hostname === 'playeraio.top' && url.pathname.startsWith('/alpha/')) body = `
+        <script src="https://cdn.adnet.example/tag.min.js"></script>
+        <script src="https://musikazblai.org/12/abc"></script>
+        <div id="atContainer-9dd12203842fdbb7ff56cfdbd2c7d020">
+          <a href="https://s.click.aliexpress.com/e/_AESytN" target="_blank"><img></a>
+        </div>
+        <div id="player"><video controls></video></div>`;
+      else if (url.hostname === 'playeraio.top') body = '<iframe src="https://bhalocast.pro/atofplay.php?v=spch78"></iframe>';
+      if (url.pathname.endsWith('/tag.min.js') || url.hostname === 'musikazblai.org') adRequests.push(url.href);
       if (url.hostname === 'bhalocast.pro') body = '<video controls></video>';
       return route.fulfill({ contentType: 'text/html', body });
     });
@@ -70,6 +79,9 @@ test('loaded extension removes ads, guards nested players, and preserves navigat
     assert.equal(await page.evaluate(() => /\[native code\]/.test(window.open.toString())), true);
     await page.goto('https://playeraio.top/alpha/chelsea-vs-manchester-city/4544');
     assert.equal(await page.evaluate(() => window.open('https://ads.example')), null, 'standalone player page is guarded');
+    await page.waitForFunction(() => !document.querySelector('[id^="atContainer-"]'));
+    assert.equal(await page.locator('#player video[controls]').count(), 1);
+    assert.deepEqual(adRequests, [], 'ad scripts are blocked before they load');
 
     // Removing a site from the list turns the guard off there.
     await worker.evaluate(async () => {

@@ -6,8 +6,12 @@
   });
   const isSite = (host) => sites.some(site => host === site || host.endsWith(`.${site}`));
 
-  const adHosts = ['zyyvyfkeydwgv.online', 'acscdn.com', 'aclib.net', 'adcash.com'];
-  const adSelector = '[data-ad-slot], ins.adsbygoogle, .ad-banner, .ad-container, #ad-overlay, .ad-overlay';
+  const adHosts = ['zyyvyfkeydwgv.online', 'acscdn.com', 'aclib.net', 'adcash.com',
+  // Seen in playeraio.top player frames.
+  'knowacaliforniafarmer.com', 'therocketlanguages.com', 'nresystems.com', 'musikazblai.org',
+  'mamshirt.com', 'portalfluently.com', 'cloudpiko.com', 'araplhn.org', 'aichouphaugn.com',
+  'storageimagedisplay.com', 's.click.aliexpress.com', 'histats.com'];
+  const adSelector = '[data-ad-slot], ins.adsbygoogle, .ad-banner, .ad-container, #ad-overlay, .ad-overlay, [id^="atContainer-"]';
   const isAdUrl = (value) => {
     try {
       const url = new URL(value, location.href);
