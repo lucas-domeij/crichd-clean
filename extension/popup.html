@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 13px system-ui, sans-serif; width: 300px; margin: 12px; color: #222; }
+  h1 { font-size: 14px; margin: 0 0 10px; }
+  button { font: inherit; cursor: pointer; }
+  #current { width: 100%; padding: 6px; margin-bottom: 10px; }
+  form { display: flex; gap: 6px; margin-bottom: 10px; }
+  input { flex: 1; padding: 5px; font: inherit; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-top: 1px solid #eee; }
+  li button { border: 0; background: none; color: #b00; }
+  #status { color: #b00; min-height: 1em; margin-bottom: 6px; }
+  .hint { color: #777; font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <h1>CricHD Clean</h1>
+  <button id="current" hidden></button>
+  <form id="add">
+    <input id="url" placeholder="Paste a URL or domain" autocomplete="off">
+    <button>Add</button>
+  </form>
+  <div id="status"></div>
+  <ul id="list"></ul>
+  <p class="hint">Reload the stream tab after changing sites.</p>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

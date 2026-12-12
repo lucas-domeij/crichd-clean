@@ -1,28 +1,21 @@
 {
   "manifest_version": 3,
   "name": "CricHD Clean",
-  "version": "0.1.0",
-  "minimum_chrome_version": "111",
-  "description": "Removes known ad links and suppresses popups on CricHD and its embedded player.",
-  "permissions": ["declarativeNetRequest"],
+  "version": "0.2.0",
+  "minimum_chrome_version": "119",
+  "description": "Removes known ad links and suppresses popups on CricHD and stream sites you add.",
+  "permissions": ["declarativeNetRequest", "scripting", "storage", "activeTab"],
+  "host_permissions": [
+    "*://crichd.pk/*", "*://*.crichd.pk/*",
+    "*://playeraio.top/*", "*://*.playeraio.top/*",
+    "*://bhalocast.pro/*", "*://*.bhalocast.pro/*",
+    "*://playerbee.top/*", "*://*.playerbee.top/*"
+  ],
+  "optional_host_permissions": ["*://*/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "CricHD Clean", "default_popup": "popup.html" },
+  "options_ui": { "page": "popup.html", "open_in_tab": false },
   "declarative_net_request": {
     "rule_resources": [{ "id": "ads", "enabled": true, "path": "rules.json" }]
-  },
-  "content_scripts": [
-    {
-      "matches": ["*://*.crichd.pk/*", "*://*.playeraio.top/*", "*://*.bhalocast.pro/*", "*://*.playerbee.top/*"],
-      "js": ["guard.js"],
-      "run_at": "document_start",
-      "world": "MAIN",
-      "all_frames": true,
-      "match_about_blank": true
-    },
-    {
-      "matches": ["*://*.crichd.pk/*", "*://*.playeraio.top/*", "*://*.bhalocast.pro/*", "*://*.playerbee.top/*"],
-      "js": ["clean.js"],
-      "run_at": "document_start",
-      "all_frames": true,
-      "match_about_blank": true
-    }
-  ]
+  }
 }

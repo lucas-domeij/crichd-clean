@@ -28,6 +28,12 @@ test('loaded extension removes ads, guards nested players, and preserves navigat
       if (url.hostname === 'bhalocast.pro') body = '<video controls></video>';
       return route.fulfill({ contentType: 'text/html', body });
     });
+    const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
+    await worker.evaluate(async () => {
+      while ((await chrome.scripting.getRegisteredContentScripts()).length < 2) {
+        await new Promise(r => setTimeout(r, 50));
+      }
+    });
     const page = await context.newPage();
     await page.goto('https://crichd.pk/test');
     await page.waitForFunction(() => !document.querySelector('#ad'));
@@ -62,10 +68,30 @@ test('loaded extension removes ads, guards nested players, and preserves navigat
 
     await page.goto('https://example.com');
     assert.equal(await page.evaluate(() => /\[native code\]/.test(window.open.toString())), true);
+    await page.goto('https://playeraio.top/alpha/chelsea-vs-manchester-city/4544');
+    assert.equal(await page.evaluate(() => window.open('https://ads.example')), null, 'standalone player page is guarded');
+
+    // Removing a site from the list turns the guard off there.
+    await worker.evaluate(async () => {
+      await chrome.storage.local.set({ sites: ['crichd.pk', 'bhalocast.pro', 'playerbee.top'] });
+      while ((await chrome.scripting.getRegisteredContentScripts())[0]?.matches.some(m => m.includes('playeraio'))) {
+        await new Promise(r => setTimeout(r, 50));
+      }
+    });
     await page.goto('https://playeraio.top/direct');
     assert.equal(await page.evaluate(() => /\[native code\]/.test(window.open.toString())), true);
   } finally {
     await context.close();
     await rm(profile, { recursive: true, force: true });
   }
+});
+
+test('toHost turns pasted URLs into hosts', async () => {
+  globalThis.chrome = { storage: { local: { get: async () => ({}) } } };
+  const { toHost } = await import('../extension/sites.js');
+  assert.equal(toHost('https://playeraio.top/alpha/chelsea-vs-manchester-city/4544'), 'playeraio.top');
+  assert.equal(toHost('www.Example.com'), 'example.com');
+  assert.equal(toHost('sub.stream.io/x?y=1'), 'sub.stream.io');
+  assert.equal(toHost('not a url'), null);
+  assert.equal(toHost(''), null);
 });

@@ -1,8 +1,10 @@
+// Registered by background.js only on the sites in the popup list.
 (() => {
-  const sites = ['crichd.pk', 'playerbee.top'];
+  let sites = ['crichd.pk', 'crichd.live'];
+  chrome.storage.local.get('sites').then(({ sites: saved }) => {
+    if (Array.isArray(saved)) sites = [...saved, 'crichd.live'];
+  });
   const isSite = (host) => sites.some(site => host === site || host.endsWith(`.${site}`));
-  if (!isSite(location.hostname) &&
-      !Array.from(location.ancestorOrigins || []).some(origin => isSite(new URL(origin).hostname))) return;
 
   const adHosts = ['zyyvyfkeydwgv.online', 'acscdn.com', 'aclib.net', 'adcash.com'];
   const adSelector = '[data-ad-slot], ins.adsbygoogle, .ad-banner, .ad-container, #ad-overlay, .ad-overlay';
@@ -38,8 +40,7 @@
       try {
         const url = new URL(link.getAttribute('href'), location.href);
         newExternalTab = link.target.toLowerCase() === '_blank' &&
-          url.origin !== location.origin && !isSite(url.hostname) &&
-          url.hostname !== 'crichd.live' && !url.hostname.endsWith('.crichd.live');
+          url.origin !== location.origin && !isSite(url.hostname);
       } catch { /* Malformed URLs cannot identify an ad destination. */ }
       if (isAdUrl(link.href) || newExternalTab) {
         event.preventDefault();
